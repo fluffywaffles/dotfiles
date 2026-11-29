@@ -3,4 +3,4 @@ Description=Open a stalled-work pass in tmux unless the last one is still open
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/claude-skill-pane --window stalled --dir %h/dev/dial-a-waffle/main stalled-work
+ExecStart=%h/.local/bin/claude-skill-pane --window stalled --dir %h/dev/dial-a-waffle/main --role conductor stalled-work
