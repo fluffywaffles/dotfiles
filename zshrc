@@ -459,3 +459,9 @@ fi
 if [[ -f ${HOME}/.zshrc.${HOST} ]]; then
   source ${HOME}/.zshrc.${HOST}
 fi
+
+# config other tools install for themselves, in name order
+for f in ${HOME}/.zshrc.d/*.zsh(N); do
+  source ${f}
+done
+unset f

@@ -481,3 +481,9 @@ function _zwb-toggle-list {
 if [[ -f ${HOME}/.zshenv.${HOST} ]]; then
   source ${HOME}/.zshenv.${HOST}
 fi
+
+# config other tools install for themselves, in name order
+for f in ${HOME}/.zshenv.d/*.zsh(N); do
+  source ${f}
+done
+unset f
