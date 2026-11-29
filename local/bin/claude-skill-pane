@@ -3,12 +3,15 @@ set -euo pipefail
 setopt no_clobber
 
 # Open `claude /{skill}`, or `claude {prompt}` where --prompt gives one, as a pane in the tmux window
-# --window names, started in --dir, named `%{role}:{skill}` for the --role owning the pass's work,
-# `automations` by default, and given a session id it prints on stderr, unless a pane already
-# carries the skill's marker, the pane user option @{skill}. Claude Code rewrites pane titles, so
-# the marker is a user option. A window missing is created in the session `misc`, and `misc`
-# missing is created with it.
-# Depends on tmux, whose flags have no long forms.
+# --window names, started in --dir, named `%{host}:{role}:{skill}` for the --role owning the pass's
+# work, `automations` by default, or `%{role}:{skill}` for a role whose sessions carry no host, and
+# given a session id it prints on stderr, unless a pane already carries the skill's marker, the
+# pane user option @{skill}, or a live Claude Code session is already named
+# `%{host}:{role}:{skill}` or `%{role}:{skill}`, as a pass started by hand may be.
+# `claude` is the last known good Claude Code dial-a-waffle keeps, where it keeps one.
+# Claude Code rewrites pane titles, so the marker is a user option. A window missing is created in
+# the session `misc`, and `misc` missing is created with it.
+# Depends on tmux, whose flags have no long forms, and jq.
 
 function errf { >&2 printf ${@} }
 
@@ -64,6 +67,28 @@ if [[ -n ${pending} ]]; then
   exit 0
 fi
 
+typeset -a unhosted=(stem merge-queue fleet-manager)
+typeset name="%$(uname --nodename):${role}:${skill}"
+if (( ${unhosted[(Ie)${role}]} )); then
+  name="%${role}:${skill}"
+fi
+
+typeset -a records=(${HOME}/.claude/sessions/<->.json(N))
+typeset named
+
+if [[ -n ${records} ]]; then
+  named="$(jq --raw-output \
+    --arg bare "%${role}:${skill}" \
+    --arg hosted ${name} \
+    'select(.name == $bare or .name == $hosted) | "\(.name) in \(.tmux // "no tmux")"' \
+    ${records})"
+fi
+
+if [[ -n ${named} ]]; then
+  errf 'claude-skill-pane: skipped %s: session open as %s\n' ${skill} ${named//$'\n'/, }
+  exit 0
+fi
+
 typeset -a windows
 windows=(${(f)"$(tmux list-windows -a -f "#{==:#{window_name},${window}}" -F '#{session_name}:#{window_index}')"})
 
@@ -77,8 +102,15 @@ else
   target="$(tmux new-session -d -s misc -n ${window} -P -F '#{session_name}:#{window_index}')"
 fi
 
+typeset claude=${HOME}/.local/share/dial-a-waffle/claude-code/lkg/claude
+
+if [[ ! -x ${claude} ]]; then
+  claude=claude
+fi
+
 typeset session="$(uuidgen)"
-typeset cmd="claude --session-id ${session} --name %${role}:${skill} ${(q)${request:-/${skill}}}"
+# as DialAWaffle.ClaudeCode starts it, so the last known good binary never updates itself
+typeset cmd="env DISABLE_UPDATES=1 DISABLE_INSTALLATION_CHECKS=1 ${claude} --session-id ${session} --name ${name} ${(q)${request:-/${skill}}}"
 typeset pane
 pane="$(tmux split-window -d -t ${target} -c ${dir} -P -F '#{pane_id}' ${cmd})"
 
