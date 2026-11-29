@@ -14,11 +14,11 @@ typeset boot="$(</proc/sys/kernel/random/boot_id)"
 # value from the --help of the binary the session runs; where that lists none, keeps the prompt too.
 function claude_command() {
   local pane_pid=${1}
-  local child registry session line signature spec flag value word taking drop keep_bare
+  local process registry session line signature spec flag value word taking drop keep_bare
   local -A takes
   local -a cmd kept
-  for child in ${(f)"$(pgrep --parent ${pane_pid} || true)"}; do
-    registry=${HOME}/.claude/sessions/${child}.json
+  for process in ${pane_pid} ${(f)"$(pgrep --parent ${pane_pid} || true)"}; do
+    registry=${HOME}/.claude/sessions/${process}.json
     if [[ ! -f ${registry} ]]; then
       continue
     fi
@@ -26,9 +26,9 @@ function claude_command() {
     if [[ -z ${session} ]]; then
       continue
     fi
-    cmd=(${(0)"$(</proc/${child}/cmdline)"})
+    cmd=(${(0)"$(</proc/${process}/cmdline)"})
     takes=()
-    for line in ${(f)"$(/proc/${child}/exe --help)"}; do
+    for line in ${(f)"$(/proc/${process}/exe --help)"}; do
       if [[ ${line} != '  -'* ]]; then
         continue
       fi
