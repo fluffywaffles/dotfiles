@@ -250,11 +250,11 @@
         ]
       },
       {
-        "matcher": "clear",
+        "matcher": "clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.claude/scripts/handoff-resume-hook",
+            "command": "$HOME/.claude/scripts/session-restore-hook",
             "timeout": 30
           }
         ]
