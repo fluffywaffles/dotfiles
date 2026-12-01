@@ -1,5 +1,6 @@
 [Unit]
 Description=Open a merge-queue-audit pass every morning
+X-DialAWaffle-Scope=fleet
 
 [Timer]
 OnCalendar=*-*-* 05:00

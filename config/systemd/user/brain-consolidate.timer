@@ -1,5 +1,6 @@
 [Unit]
 Description=Open a brain-consolidate pass every evening
+X-DialAWaffle-Scope=fleet
 
 [Timer]
 OnCalendar=*-*-* 17:30

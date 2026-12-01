@@ -1,5 +1,6 @@
 [Unit]
 Description=Open a design-sweep pass every morning
+X-DialAWaffle-Scope=fleet
 
 [Timer]
 OnCalendar=*-*-* 07:00

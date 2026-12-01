@@ -1,5 +1,6 @@
 [Unit]
 Description=Open a snappy-optimizer pass every morning
+X-DialAWaffle-Scope=fleet
 
 [Timer]
 OnCalendar=*-*-* 06:00

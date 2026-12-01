@@ -1,5 +1,6 @@
 [Unit]
 Description=Wake the projects audit every morning
+X-DialAWaffle-Scope=fleet
 
 [Timer]
 OnCalendar=*-*-* 10:30
