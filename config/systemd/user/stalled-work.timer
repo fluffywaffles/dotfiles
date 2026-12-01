@@ -1,5 +1,5 @@
 [Unit]
-Description=Open a stalled-work pass every morning
+Description=Run the stalled-work audit every morning
 
 [Timer]
 OnCalendar=*-*-* 08:00
