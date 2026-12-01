@@ -370,6 +370,11 @@
             "type": "command",
             "command": "$HOME/.claude/scripts/mix-test-background-hook",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/scripts/noop-bash-hook",
+            "timeout": 10
           }
         ]
       },
