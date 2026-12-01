@@ -391,6 +391,16 @@
             "command": "$HOME/.claude/scripts/question-check-hook"
           }
         ]
+      },
+      {
+        "matcher": "SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/scripts/sendmessage-bus-hook",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [
