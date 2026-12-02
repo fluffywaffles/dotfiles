@@ -483,6 +483,7 @@
     "mode": "hold"
   },
   "skipWorkflowUsageWarning": true,
+  "showClearContextOnPlanAccept": true,
   "theme": "custom:idletoes",
   "preferredNotifChannel": "notifications_disabled",
   "remoteControlAtStartup": true,
