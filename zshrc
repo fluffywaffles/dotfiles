@@ -38,7 +38,7 @@ bindkey '^S' reload-zsh-env
 source ${HOME}/.aliases
 
 # Load FZF
-[ -f ${HOME}/.fzf.zsh ] && source ${HOME}/.fzf.zsh
+(( ${+commands[fzf]} )) && source <(fzf --zsh)
 
 # Load z
 source ${HOME}/.local/zsh-functions/z/z.sh
