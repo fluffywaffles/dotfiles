@@ -1,0 +1,2 @@
+TYPEMUX_CC_BACKEND=ty
+TYPEMUX_CC_LOG_FILE=/tmp/typemux-cc.log
