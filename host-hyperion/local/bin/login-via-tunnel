@@ -6,13 +6,16 @@ setopt no_clobber extended_glob
 # ssh with its output passed to the terminal unchanged. The first https URL in that output carrying
 # a localhost port or a port= parameter gets that port forwarded from the local machine to the
 # remote host, then goes to xdg-open, so the login's callback reaches the command's listener.
+# Given an https URL carrying a localhost port or a port= parameter in place of the command, the
+# script forwards that port, opens the URL and holds the forward until interrupted, for a listener
+# another program started.
 # ssh takes only short flags.
-# Depends on ssh, tee and xdg-open.
+# Depends on cat, sleep, ssh, tee and xdg-open.
 
 function errf() { >&2 printf "login-via-tunnel: ${1}" ${@:2} }
 
 function usage() {
-  >&2 printf 'usage: login-via-tunnel <host> <command...>\n'
+  >&2 printf 'usage: login-via-tunnel <host> (<url> | <command...>)\n'
 }
 
 function callback_port() {
@@ -23,6 +26,16 @@ function callback_port() {
   elif [[ ${url} =~ '[?&]port=([0-9]+)' ]]; then
     printf '%s\n' ${match[1]}
   fi
+}
+
+function open_through_forward() {
+  local host=${1} socket=${2} url=${3} port=${4}
+  if ! 2>/dev/null ssh -S ${socket} -O forward -L ${port}:localhost:${port} ${host}; then
+    errf 'could not forward port %s to %s\r\n' ${port} ${host}
+    return 1
+  fi
+  &>/dev/null xdg-open ${url} &!
+  errf 'forwarded port %s and handed the login URL to xdg-open\r\n' ${port}
 }
 
 function forward_and_open() {
@@ -38,19 +51,16 @@ function forward_and_open() {
     if [[ -z ${port} ]]; then
       continue
     fi
-    if ! 2>/dev/null ssh -S ${socket} -O forward -L ${port}:localhost:${port} ${host}; then
-      errf 'could not forward port %s to %s\r\n' ${port} ${host}
+    if ! open_through_forward ${host} ${socket} ${url} ${port}; then
       continue
     fi
-    &>/dev/null xdg-open ${url} &!
-    errf 'forwarded port %s and handed the login URL to xdg-open\r\n' ${port}
     >/dev/null cat
     return
   done
 }
 
 if [[ -z ${2:-} ]]; then
-  errf 'missing command to run on %s\n' ${1:-the host}
+  errf 'missing URL or command to run on %s\n' ${1:-the host}
   usage
   exit 1
 fi
@@ -58,9 +68,32 @@ fi
 typeset host=${1}
 shift
 typeset socket=${XDG_RUNTIME_DIR:-/tmp}/login-via-tunnel.${$}.sock
+typeset url port
+
+if [[ ${1} =~ '^https://[^[:space:]]+$' ]]; then
+  url=${1}
+  port="$(callback_port ${url})"
+  if [[ -n ${2:-} ]]; then
+    errf 'unexpected argument after the URL: %s\n' ${2}
+    usage
+    exit 1
+  elif [[ -z ${port} ]]; then
+    errf 'no localhost port or port= parameter in %s\n' ${url}
+    exit 1
+  fi
+fi
 
 ssh -f -N -M -S ${socket} ${host}
 # The redirect trails: zsh 5.9.2's trap clears the trap given an action opening on a digit.
 trap 'ssh -S ${socket} -O exit ${host} 2>/dev/null || true' EXIT
+trap 'exit 130' INT
 
-ssh -tt -S ${socket} ${host} -- ${(j: :)${(q)@}} | tee /dev/tty | forward_and_open ${host} ${socket}
+if [[ -n ${url} ]]; then
+  if ! open_through_forward ${host} ${socket} ${url} ${port}; then
+    exit 1
+  fi
+  errf 'holding the forward to %s; Ctrl-C closes it\n' ${host}
+  sleep infinity
+else
+  ssh -tt -S ${socket} ${host} -- ${(j: :)${(q)@}} | tee /dev/tty | forward_and_open ${host} ${socket}
+fi
