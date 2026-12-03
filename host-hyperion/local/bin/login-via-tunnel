@@ -60,6 +60,7 @@ shift
 typeset socket=${XDG_RUNTIME_DIR:-/tmp}/login-via-tunnel.${$}.sock
 
 ssh -f -N -M -S ${socket} ${host}
-trap '2>/dev/null ssh -S ${socket} -O exit ${host} || true' EXIT
+# The redirect trails: zsh 5.9.2's trap clears the trap given an action opening on a digit.
+trap 'ssh -S ${socket} -O exit ${host} 2>/dev/null || true' EXIT
 
 ssh -tt -S ${socket} ${host} -- ${(j: :)${(q)@}} | tee /dev/tty | forward_and_open ${host} ${socket}
