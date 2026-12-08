@@ -8,10 +8,11 @@ setopt no_clobber
 # Registered on x-scheme-handler/http and x-scheme-handler/https, so a link opened anywhere —
 # slack, a notification, xdg-open in a terminal — reaches this before a browser does.
 #
-# linear-bin takes a deeplink only from its last argument and only when that argument starts with
-# linear://, so an https://linear.app/ url handed to it is discarded without a word. Its own
-# resolveDeeplink strips linear:// along with an optional linear.app/ and resolves the rest against
-# https://linear.app, so handing it the bare path round-trips to the url we were given.
+# linear-desktop, in linear-bin 1.32.7, takes a deeplink only from its last argument and only when
+# that argument starts with linear://, so an https://linear.app/ url handed to it is discarded
+# without a word. Its own resolveDeeplink strips linear:// along with an optional linear.app/ and
+# resolves the rest against https://linear.app, so handing it the bare path round-trips to the url
+# we were given.
 #
 # It goes through scratchpad --summon because linear is put away with bspwm's hidden flag: an
 # already-running copy takes the deeplink, navigates to it and calls show() on a window bspwm has
@@ -30,7 +31,7 @@ fi
 
 case ${url} in
   http://linear.app/*|https://linear.app/*)
-    exec scratchpad --summon linear linear-bin linear://${url#*://linear.app/}
+    exec scratchpad --summon linear linear-desktop linear://${url#*://linear.app/}
     ;;
 esac
 

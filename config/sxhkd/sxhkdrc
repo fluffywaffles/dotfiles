@@ -78,7 +78,7 @@ super + shift + s
 
 # linear's window class is not the name of its binary, so both are named
 super + shift + n
-	scratchpad linear linear-bin
+	scratchpad linear linear-desktop
 
 # set the node flags
 super + ctrl + {m,x,y,z}
