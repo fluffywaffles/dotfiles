@@ -35,4 +35,4 @@ case ${url} in
     ;;
 esac
 
-exec vieb ${url}
+exec qutebrowser ${url}

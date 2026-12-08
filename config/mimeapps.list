@@ -1,13 +1,13 @@
 [Default Applications]
-x-scheme-handler/http=url-dispatch.desktop;vieb.desktop;org.qutebrowser.qutebrowser.desktop
-x-scheme-handler/https=url-dispatch.desktop;vieb.desktop;org.qutebrowser.qutebrowser.desktop
-x-scheme-handler/mailto=vieb.desktop;org.qutebrowser.qutebrowser.desktop
-x-scheme-handler/about=vieb.desktop;org.qutebrowser.qutebrowser.desktop
-x-scheme-handler/webcal=vieb.desktop;org.qutebrowser.qutebrowser.desktop
+x-scheme-handler/http=url-dispatch.desktop;org.qutebrowser.qutebrowser.desktop;vieb.desktop
+x-scheme-handler/https=url-dispatch.desktop;org.qutebrowser.qutebrowser.desktop;vieb.desktop
+x-scheme-handler/mailto=org.qutebrowser.qutebrowser.desktop;vieb.desktop
+x-scheme-handler/about=org.qutebrowser.qutebrowser.desktop;vieb.desktop
+x-scheme-handler/webcal=org.qutebrowser.qutebrowser.desktop;vieb.desktop
 x-scheme-handler/qute=org.qutebrowser.qutebrowser.desktop
 x-scheme-handler/linear=linear.desktop
-text/html=vieb.desktop;org.qutebrowser.qutebrowser.desktop
-text/xml=vieb.desktop;org.qutebrowser.qutebrowser.desktop
+text/html=org.qutebrowser.qutebrowser.desktop;vieb.desktop
+text/xml=org.qutebrowser.qutebrowser.desktop;vieb.desktop
 application/pdf=mupdf.desktop
 x-scheme-handler/slack=slack.desktop
 
