@@ -1,12 +1,6 @@
 [Unit]
-Description=Message the projects audit's standing sub-session to run its pass, unless it is not live
+Description=Open a projects-audit pass in tmux unless the last one is still open
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/dev/dial-a-waffle/main
-# bin/bus sends as this id; no live session carries it, so the message reads as from the timer
-Environment=CLAUDE_CODE_SESSION_ID=projects-audit.timer
-ExecCondition=/bin/zsh -c 'bin/bus list %%%H:conductor:projects-audit | grep --quiet . || { >&2 print "projects-audit: skipped: %%%H:conductor:projects-audit is not live"; exit 1 }'
-ExecStart=%h/dev/dial-a-waffle/main/bin/bus send
-StandardInput=data
-StandardInputText={"to": "%%%H:conductor:projects-audit", "body": "From projects-audit.timer: time for today's projects audit. Run the pass as the conductor charter's ## The projects audit says."}
+ExecStart=%h/.local/bin/claude-skill-pane --window projects-audit --dir %h/dev/dial-a-waffle/main --role conductor --prompt "Run today's projects audit: read ~/.local/share/brain/waffles/dial-a-waffle/roles/conductor/conductor.md in full and run the pass its ## The projects audit says." projects-audit
