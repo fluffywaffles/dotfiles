@@ -2,15 +2,18 @@
 set -euo pipefail
 setopt no_clobber
 
-# Open `claude /{skill}`, or `claude {prompt}` where --prompt gives one, as a pane in the tmux window
-# --window names, started in --dir, named `%{host}:{role}:{skill}` for the --role owning the pass's
-# work, `automations` by default, or `%{role}:{skill}` for a role whose sessions carry no host, and
-# given a session id it prints on stderr, unless a pane already carries the skill's marker, the
-# pane user option @{skill}, or a live Claude Code session is already named
-# `%{host}:{role}:{skill}` or `%{role}:{skill}`, as a pass started by hand may be.
+# Open `claude /{skill}`, or `claude {prompt}` where --prompt gives one, as the only pane of a new
+# tmux window named --window in the session `misc`, started in --dir, named
+# `%{host}:{role}:{skill}` for the --role owning the pass's work, `automations` by default, or
+# `%{role}:{skill}` for a role whose sessions carry no host, and given a session id it prints on
+# stderr, unless a pane already carries the skill's marker, the pane user option @{skill}, or a live
+# Claude Code session is already named `%{host}:{role}:{skill}` or `%{role}:{skill}`, as a pass
+# started by hand may be.
 # `claude` is the last known good Claude Code dial-a-waffle keeps, where it keeps one.
-# Claude Code rewrites pane titles, so the marker is a user option. A window missing is created in
-# the session `misc`, and `misc` missing is created with it.
+# Claude Code rewrites pane titles, so the marker is a user option. `misc` missing is created with
+# the window. The window opens at 191x164, as dial-a-waffle's windows do, since an unviewed
+# window keeps the size it opened at and Claude Code cuts off the top of a prompt taller than its
+# pane, which dial-a-waffle then cannot answer.
 # Depends on tmux, whose flags have no long forms, and jq.
 
 function errf { >&2 printf ${@} }
@@ -89,19 +92,6 @@ if [[ -n ${named} ]]; then
   exit 0
 fi
 
-typeset -a windows
-windows=(${(f)"$(tmux list-windows -a -f "#{==:#{window_name},${window}}" -F '#{session_name}:#{window_index}')"})
-
-typeset target
-
-if [[ -n ${windows} ]]; then
-  target=${windows[1]}
-elif 2>/dev/null tmux has-session -t '=misc'; then
-  target="$(tmux new-window -d -t misc: -n ${window} -P -F '#{session_name}:#{window_index}')"
-else
-  target="$(tmux new-session -d -s misc -n ${window} -P -F '#{session_name}:#{window_index}')"
-fi
-
 typeset claude=${HOME}/.local/share/dial-a-waffle/claude-code/lkg/claude
 
 if [[ ! -x ${claude} ]]; then
@@ -111,9 +101,18 @@ fi
 typeset session="$(uuidgen)"
 # as DialAWaffle.ClaudeCode starts it, so the last known good binary never updates itself
 typeset cmd="env DISABLE_UPDATES=1 DISABLE_INSTALLATION_CHECKS=1 ${claude} --session-id ${session} --name ${name} ${(q)${request:-/${skill}}}"
+typeset -a size=(191 164)
+typeset -a opened=(-d -n ${window} -c ${dir} -P -F '#{pane_id}')
 typeset pane
-pane="$(tmux split-window -d -t ${target} -c ${dir} -P -F '#{pane_id}' ${cmd})"
+
+if 2>/dev/null tmux has-session -t '=misc'; then
+  pane="$(tmux set-option -t '=misc:' default-size ${size[1]}x${size[2]} \; \
+    new-window -t '=misc:' ${opened} ${cmd})"
+else
+  pane="$(tmux new-session -s misc -x ${size[1]} -y ${size[2]} ${opened} ${cmd})"
+fi
 
 tmux set-option -p -t ${pane} @${skill} 1
 
-errf 'claude-skill-pane: opened %s: %s in %s, session %s\n' ${skill} ${pane} ${target} ${session}
+errf 'claude-skill-pane: opened %s: %s in window %s of misc, session %s\n' \
+  ${skill} ${pane} ${window} ${session}
