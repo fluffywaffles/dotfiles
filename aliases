@@ -1,7 +1,7 @@
 # vim: ft=zsh
 alias ta='tmux attach'
 alias open='xdg-open'
-alias clip='xclip -sel clip'
+clip() { if [[ -n $TMUX ]]; then tmux load-buffer -w "${1:--}"; else xclip -sel clip "$@"; fi }
 #alias clip='pbcopy' # OS X
 alias vim='nvim'
 alias svim='sudo -EP nvim'
