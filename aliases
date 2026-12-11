@@ -4,7 +4,9 @@ alias open='xdg-open'
 clip() {
   if [[ -n $TMUX ]]; then
     tmux load-buffer -w "${1:--}" || return
-    [[ -z $DISPLAY ]] || tmux save-buffer - | xclip -sel clip
+    if [[ -n $DISPLAY ]] && xprop -root -len 0 &>/dev/null; then
+      tmux save-buffer - | xclip -sel clip
+    fi
   else
     xclip -sel clip "$@"
   fi
