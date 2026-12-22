@@ -447,11 +447,6 @@
             "type": "command",
             "command": "$HOME/.claude/scripts/agents-budget-hook",
             "timeout": 15
-          },
-          {
-            "type": "command",
-            "command": "$HOME/.claude/scripts/line-breaks-hook",
-            "timeout": 15
           }
         ]
       }
