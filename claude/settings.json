@@ -458,7 +458,6 @@
     ]
   },
   "enableArtifact": false,
-  "workflowKeywordTriggerEnabled": false,
   "statusLine": {
     "type": "command",
     "command": "$HOME/.claude/scripts/statusline"
