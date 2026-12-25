@@ -47,3 +47,9 @@
 [hook "brain-duplicate-check"]
 	event = pre-rebase
 	command = ~/.local/bin/pre-rebase-duplicate-check
+[hook "session-commit"]
+	event = post-commit
+	command = ! test -x ~/dev/dial-a-waffle/main/bin/session-commit || ~/dev/dial-a-waffle/main/bin/session-commit commit
+[hook "session-rewrite"]
+	event = post-rewrite
+	command = ! test -x ~/dev/dial-a-waffle/main/bin/session-commit || ~/dev/dial-a-waffle/main/bin/session-commit rewrite
