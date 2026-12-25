@@ -3,4 +3,4 @@ Description=Open a projects-audit pass in tmux unless the last one is still open
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/claude-skill-pane --window projects-audit --dir %h/dev/dial-a-waffle/main --role conductor --prompt "Run today's projects audit: read ~/.local/share/brain/waffles/dial-a-waffle/roles/conductor/conductor.md in full and run the pass its ## The projects audit says." projects-audit
+ExecStart=%h/.local/share/brain/stem/tools/claude-skill-pane --window projects-audit --dir %h/dev/dial-a-waffle/main --role conductor --prompt "Run today's projects audit: read ~/.local/share/brain/waffles/dial-a-waffle/roles/conductor/conductor.md in full and run the pass its ## The projects audit says." projects-audit
